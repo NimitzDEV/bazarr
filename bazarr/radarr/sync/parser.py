@@ -45,10 +45,17 @@ def movieParser(movie, action, tags_dict, language_profiles, movie_default_profi
         alternativeTitles = None
         if get_radarr_info.is_legacy():
             if 'alternativeTitles' in movie:
-                alternativeTitles = str([item['title'] for item in movie['alternativeTitles']])
+                alternativeTitles = [item['title'] for item in movie['alternativeTitles']]
         else:
             if 'alternateTitles' in movie:
-                alternativeTitles = str([item['title'] for item in movie['alternateTitles']])
+                alternativeTitles = [item['title'] for item in movie['alternateTitles']]
+
+        # Include the original (typically English) title from Radarr so subtitle matching can
+        # score release names in the original language when the localized title differs.
+        original_title = movie.get('originalTitle')
+        if original_title and original_title != movie.get('title'):
+            alternativeTitles = (alternativeTitles or []) + [original_title]
+        alternativeTitles = str(alternativeTitles) if alternativeTitles else None
 
         if 'imdbId' in movie:
             imdbId = movie['imdbId']
